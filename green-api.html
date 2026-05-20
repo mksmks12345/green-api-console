@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREEN-API Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:     #31b04b;
+    --green-h:   #279040;
+    --green-l:   #eaf7ed;
+    --sidebar:   #1a2332;
+    --sidebar-h: #243040;
+    --text:      #1a1a1a;
+    --muted:     #6b7280;
+    --border:    #e5e7eb;
+    --bg:        #f9fafb;
+    --white:     #ffffff;
+    --red:       #dc2626;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    font-size: 14px;
+  }
+
+  /* ── Sidebar ── */
+  aside {
+    width: 220px;
+    background: var(--sidebar);
+    min-height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid #ffffff12;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-logo svg { width: 28px; height: 28px; flex-shrink: 0; }
+
+  .sidebar-logo span {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .sidebar-logo span em {
+    font-style: normal;
+    color: var(--green);
+  }
+
+  nav { padding: 12px 0; flex: 1; }
+
+  .nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff40;
+    padding: 8px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: #ffffffb0;
+    font-size: 13px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--sidebar-h); color: #fff; }
+
+  .nav-item.active {
+    background: var(--sidebar-h);
+    color: #fff;
+    border-left-color: var(--green);
+  }
+
+  .nav-item svg { width: 16px; height: 16px; opacity: 0.7; }
+  .nav-item.active svg { opacity: 1; }
+
+  /* ── Main ── */
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .topbar-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--green-l);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  .dot-green {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  /* ── Page content ── */
+  .page {
+    padding: 28px;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    aside { display: none; }
+    .page { grid-template-columns: 1fr; }
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-header svg { width: 16px; height: 16px; color: var(--muted); }
+
+  .card-body { padding: 20px; }
+
+  /* ── Form group ── */
+  .form-group { margin-bottom: 14px; }
+
+  .form-group:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--text);
+    font-family: 'Inter', monospace;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    resize: none;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px #31b04b1a;
+  }
+
+  input::placeholder, textarea::placeholder { color: #c0c8d0; }
+
+  /* ── Divider ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+  }
+
+  /* ── Section title ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Button ── */
+  .btn {
+    width: 100%;
+    padding: 9px 16px;
+    background: var(--green);
+    border: none;
+    border-radius: 7px;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .btn:hover { background: var(--green-h); }
+  .btn:active { transform: scale(0.99); }
+
+  .btn.loading {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .btn svg { width: 14px; height: 14px; }
+
+  .btn-outline {
+    background: var(--white);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover { background: var(--bg); border-color: #ccc; }
+
+  /* ── Response card ── */
+  .response-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: sticky;
+    top: 28px;
+  }
+
+  .response-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .response-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .status-pill.ok  { background: var(--green-l); color: var(--green); }
+  .status-pill.err { background: #fef2f2; color: var(--red); }
+  .status-pill.loading { background: #fffbeb; color: #d97706; }
+
+  #response {
+    width: 100%;
+    min-height: 540px;
+    background: #fafafa;
+    border: none;
+    border-radius: 0;
+    color: #166534;
+    font-family: 'Roboto Mono', 'Courier New', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    padding: 18px 20px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    resize: none;
+    cursor: default;
+  }
+
+  /* ── Spinner ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 13px; height: 13px;
+    border: 2px solid #ffffff60;
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .btn.loading .spinner { display: block; }
+  .btn.loading .btn-icon { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside>
+  <div class="sidebar-logo">
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="40" height="40" rx="8" fill="#31b04b"/>
+      <path d="M20 7C13.373 7 8 12.373 8 19c0 2.386.668 4.613 1.823 6.51L8 32l6.49-1.823A11.95 11.95 0 0 0 20 31c6.627 0 12-5.373 12-12S26.627 7 20 7zm0 21.6a9.56 9.56 0 0 1-4.88-1.344l-.35-.208-3.63 1.079 1.079-3.63-.208-.35A9.6 9.6 0 1 1 20 28.6zm5.287-6.984c-.29-.145-1.713-.845-1.979-.94-.266-.097-.459-.145-.651.145-.193.29-.748.94-.916 1.133-.168.193-.337.217-.627.072-.29-.145-1.22-.45-2.324-1.434-.858-.765-1.438-1.71-1.607-2-.168-.29-.018-.447.127-.59.13-.128.29-.338.434-.507.145-.168.192-.29.29-.483.097-.193.048-.362-.024-.507-.072-.145-.651-1.564-.893-2.14-.234-.563-.473-.486-.65-.495l-.55-.01a1.056 1.056 0 0 0-.766.362c-.265.29-1.01.987-1.01 2.4 0 1.415 1.033 2.784 1.178 2.977.145.193 2.032 3.1 4.924 4.347.688.298 1.227.475 1.646.608.69.22 1.32.19 1.817.114.554-.082 1.714-.7 1.956-1.378.241-.676.241-1.255.169-1.376-.073-.122-.266-.193-.556-.338z" fill="white"/>
+    </svg>
+    <span>GREEN<em>-API</em></span>
+  </div>
+
+  <nav>
+    <div class="nav-label">Инстанс</div>
+    <a class="nav-item active" href="#">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+      </svg>
+      API Methods
+    </a>
+    <a class="nav-item" href="#">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      Настройки
+    </a>
+    <div class="nav-label" style="margin-top:8px">Аккаунт</div>
+    <a class="nav-item" href="#">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+      </svg>
+      Статистика
+    </a>
+  </nav>
+</aside>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title">API Methods Console</div>
+    <div class="topbar-badge">
+      <div class="dot-green"></div>
+      GREEN-API
+    </div>
+  </div>
+
+  <!-- Page -->
+  <div class="page">
+
+    <!-- LEFT: Controls -->
+    <div>
+
+      <!-- Credentials -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+          </svg>
+          <h2>Подключение к инстансу</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>idInstance</label>
+            <input type="text" id="idInstance" placeholder="Например: 1101234567" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label>ApiTokenInstance</label>
+            <input type="text" id="apiToken" placeholder="Ваш токен инстанса" autocomplete="off">
+          </div>
+        </div>
+      </div>
+
+      <!-- Instance methods -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <h2>Информация об инстансе</h2>
+        </div>
+        <div class="card-body">
+          <button class="btn" onclick="callMethod('getSettings')">
+            <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <div class="spinner"></div>
+            getSettings
+          </button>
+          <button class="btn btn-outline" style="margin-top:8px;" onclick="callMethod('getStateInstance')">
+            <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <div class="spinner" style="border-top-color: #374151; border-color: #d1d5db;"></div>
+            getStateInstance
+          </button>
+        </div>
+      </div>
+
+      <!-- sendMessage -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+          </svg>
+          <h2>Отправить сообщение</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Номер телефона</label>
+            <input type="text" id="msg-phone" placeholder="77771234567">
+          </div>
+          <div class="form-group">
+            <label>Текст сообщения</label>
+            <textarea id="msg-text" rows="3" placeholder="Введите текст..."></textarea>
+          </div>
+          <button class="btn" onclick="callMethod('sendMessage')">
+            <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+            </svg>
+            <div class="spinner"></div>
+            sendMessage
+          </button>
+        </div>
+      </div>
+
+      <!-- sendFileByUrl -->
+      <div class="card">
+        <div class="card-header">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+          </svg>
+          <h2>Отправить файл по URL</h2>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Номер телефона</label>
+            <input type="text" id="file-phone" placeholder="77771234567">
+          </div>
+          <div class="form-group">
+            <label>URL файла</label>
+            <input type="text" id="file-url" placeholder="https://example.com/image.jpg">
+          </div>
+          <div class="form-group">
+            <label>Имя файла</label>
+            <input type="text" id="file-name" placeholder="photo.jpg">
+          </div>
+          <button class="btn" onclick="callMethod('sendFileByUrl')">
+            <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <div class="spinner"></div>
+            sendFileByUrl
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Response -->
+    <div class="response-card">
+      <div class="response-header">
+        <h2>
+          <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          Ответ
+        </h2>
+        <span class="status-pill" id="status-pill">Ожидание</span>
+      </div>
+      <textarea id="response" readonly placeholder="Здесь отобразится ответ метода GREEN-API..."></textarea>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const BASE = 'https://api.green-api.com';
+
+  function creds() {
+    return {
+      id:    document.getElementById('idInstance').value.trim(),
+      token: document.getElementById('apiToken').value.trim(),
+    };
+  }
+
+  function setStatus(state, text) {
+    const pill = document.getElementById('status-pill');
+    pill.className = 'status-pill ' + state;
+    pill.textContent = text;
+  }
+
+  function showResult(method, data, ok) {
+    const ts = new Date().toLocaleTimeString('ru-RU');
+    document.getElementById('response').value =
+      `// ${method}  [${ts}]\n\n` + JSON.stringify(data, null, 2);
+    setStatus(ok ? 'ok' : 'err', ok ? '200 OK' : 'Ошибка');
+  }
+
+  function showError(msg) {
+    const ts = new Date().toLocaleTimeString('ru-RU');
+    document.getElementById('response').value = `// Ошибка  [${ts}]\n\n${msg}`;
+    setStatus('err', 'Ошибка');
+  }
+
+  async function callMethod(method) {
+    const { id, token } = creds();
+    if (!id || !token) { showError('Заполните idInstance и ApiTokenInstance'); return; }
+
+    const btn = [...document.querySelectorAll('.btn')]
+      .find(b => b.textContent.trim().includes(method));
+    if (btn) btn.classList.add('loading');
+    setStatus('loading', 'Запрос...');
+
+    try {
+      let res;
+
+      if (method === 'getSettings') {
+        res = await fetch(`${BASE}/waInstance${id}/getSettings/${token}`);
+
+      } else if (method === 'getStateInstance') {
+        res = await fetch(`${BASE}/waInstance${id}/getStateInstance/${token}`);
+
+      } else if (method === 'sendMessage') {
+        const phone = document.getElementById('msg-phone').value.trim();
+        const text  = document.getElementById('msg-text').value.trim();
+        if (!phone || !text) { showError('Заполните номер и текст'); return; }
+        res = await fetch(`${BASE}/waInstance${id}/sendMessage/${token}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chatId: phone.includes('@') ? phone : `${phone}@c.us`,
+            message: text,
+          }),
+        });
+
+      } else if (method === 'sendFileByUrl') {
+        const phone = document.getElementById('file-phone').value.trim();
+        const url   = document.getElementById('file-url').value.trim();
+        const name  = document.getElementById('file-name').value.trim();
+        if (!phone || !url) { showError('Заполните номер и URL файла'); return; }
+        res = await fetch(`${BASE}/waInstance${id}/sendFileByUrl/${token}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chatId:   phone.includes('@') ? phone : `${phone}@c.us`,
+            urlFile:  url,
+            fileName: name || url.split('/').pop() || 'file',
+          }),
+        });
+      }
+
+      const data = await res.json();
+      showResult(method, data, res.ok);
+
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      if (btn) btn.classList.remove('loading');
+    }
+  }
+</script>
+</body>
+</html>
